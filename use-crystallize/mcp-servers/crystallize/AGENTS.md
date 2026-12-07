@@ -522,6 +522,8 @@ pass `--env` to `wrangler deploy` — the generated config is already flattened.
 | `routes`                          | none                         | `mcp.crystallize.com` (custom domain) |
 | `workers_dev`                     | `true`                       | `false`                               |
 | `CRYSTALLIZE_DEFAULT_ENVIRONMENT` | `dev`                        | `production`                          |
+| `CRYSTALLIZE_OAUTH_API_URL`       | secret (dev host)            | `https://api.crystallize.com`         |
+| `CRYSTALLIZE_MCP_PUBLIC_URL`      | secret                       | `https://mcp.crystallize.com`         |
 | `PLAUSIBLE_*`                     | none                         | set                                   |
 
 Wrangler's inheritance rules are what make this layout bite:
@@ -654,4 +656,6 @@ Use `c.set()` / `c.get()` in middleware/handlers. Extend `Variables` when adding
   origin suffix a request selects with `X-Crystallize-Environment: dev` (see "Environments" above). Unset means
   production only. `CRYSTALLIZE_OAUTH_API_URL`, the Core API that issues OAuth tokens (see "OAuth" above); a secret
   for the same reason when it names a dev host. Unset means OAuth is off. `CRYSTALLIZE_MCP_PUBLIC_URL`, the origin
-  clients connect to when a proxy sits in front of the worker; unset means the request's own origin.
+  clients connect to when a proxy sits in front of the worker; unset means the request's own origin. Production
+  names public hosts, so it sets both as `vars` in `env.production`: a var set only in the dashboard is removed by
+  the next `wrangler deploy`.
