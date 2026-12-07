@@ -63,6 +63,12 @@
             "vars": {
                 // Same as leaving it unset; spelled out so production's choice is visible here.
                 "CRYSTALLIZE_DEFAULT_ENVIRONMENT": "production",
+                // OAuth on (see "OAuth" in AGENTS.md): the Core API that issues the tokens, and the origin clients
+                // connect to, which the protected-resource metadata advertises as `<origin>/mcp`. That must equal
+                // the Core API's OAUTH_MCP_RESOURCE. Public hosts, so plain vars; a deploy without them would
+                // remove the dashboard's copies and turn OAuth off.
+                "CRYSTALLIZE_OAUTH_API_URL": "https://api.crystallize.com",
+                "CRYSTALLIZE_MCP_PUBLIC_URL": "https://mcp.crystallize.com",
                 // Plausible site ID for the SERVER-side MCP events. The Events API needs
                 // no key — the site is identified by this alone, so it is a plain var, not
                 // a secret. Unset it to disable MCP tracking.
