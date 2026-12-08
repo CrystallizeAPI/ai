@@ -88,6 +88,7 @@ src/
 │   └── landing/                                 # HTML landing page served at `/`
 │       ├── index.ts                             # landingPage() — assembles the page
 │       ├── analytics.ts                         # Plausible script snippet + custom-event goal names
+│       ├── client-icons.ts                      # Inline SVG logos for the install tabs
 │       ├── features.ts                          # Feature grid cards (title + badge)
 │       ├── meta.ts                              # Page <head> meta tags
 │       ├── physics.ts                           # Matter.js pinball background script
@@ -554,7 +555,7 @@ One-time setup, outside the repo:
   so create the Worker in the dashboard first (any template; the first deploy replaces it).
 - **`CRYSTALLIZE_DEV_API_ORIGIN`** as a Secret on the dev Worker (dashboard or `wrangler secret put`). Secrets
   survive deploys; without it every header-less request is a 500.
-=======
+
 ### OAuth (MCP authorization)
 
 MCP clients that support the MCP authorization spec with Client ID Metadata Documents (revision 2026-07-28) can sign
