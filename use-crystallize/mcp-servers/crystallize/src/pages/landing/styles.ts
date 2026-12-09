@@ -63,19 +63,88 @@ export const styles = /* css */ `
         margin-bottom: 32px;
         font-weight: 400;
     }
-    .code-block {
+    /* One panel: the client tabs on top, the command below. */
+    .install-methods {
+        display: flex;
+        gap: 0;
+        padding: 8px 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        /* One row: narrow screens scroll it sideways instead of wrapping. */
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .install-methods::-webkit-scrollbar {
+        display: none;
+    }
+    .install-method {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.5);
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 11px 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+            color 0.15s,
+            border-color 0.15s;
+    }
+    .install-method svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        opacity: 0.7;
+        transition: opacity 0.15s;
+    }
+    .install-method:hover {
+        color: rgba(255, 255, 255, 0.85);
+    }
+    .install-method[aria-checked="true"] {
+        color: #fff;
+        border-bottom-color: rgba(255, 191, 74, 0.85);
+    }
+    .install-method:hover svg,
+    .install-method[aria-checked="true"] svg {
+        opacity: 1;
+    }
+    .install-method:focus-visible {
+        outline: 2px solid rgba(255, 191, 74, 0.85);
+        outline-offset: -2px;
+        border-radius: 4px;
+    }
+    .install-output {
         position: relative;
+        padding: 20px 88px 20px 20px;
+    }
+    /* The VS Code JSON has no spaces to wrap at: break it anywhere, as a terminal would. */
+    .code-block[data-method="vscode"] pre {
+        word-break: break-all;
+    }
+    .hint[hidden] {
+        display: none;
+    }
+    .hint code {
+        font-family: "SF Mono", SFMono-Regular, Consolas, monospace;
+        font-size: 0.9em;
+        color: rgba(255, 255, 255, 0.75);
+    }
+    .code-block {
         background: rgba(255, 255, 255, 0.06);
         border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        padding: 14px 52px 14px 16px;
-        max-width: 640px;
+        border-radius: 12px;
+        max-width: 820px;
         width: 100%;
         text-align: left;
     }
     pre {
         margin: 0;
-        font-size: 12px;
+        font-size: 14px;
         white-space: pre-wrap;
         word-wrap: break-word;
         line-height: 1.6;
@@ -84,14 +153,14 @@ export const styles = /* css */ `
     }
     .copy-btn {
         position: absolute;
-        top: 10px;
-        right: 10px;
+        top: 16px;
+        right: 16px;
         background: rgba(255, 191, 74, 0.3);
         color: #fff;
         border: none;
         border-radius: 6px;
-        padding: 5px 10px;
-        font-size: 11px;
+        padding: 7px 14px;
+        font-size: 12px;
         font-weight: 700;
         cursor: pointer;
         transition: background 0.15s;
@@ -112,7 +181,7 @@ export const styles = /* css */ `
     }
     .hint {
         margin-top: 14px;
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         opacity: 0.3;
     }
     .hint a {
@@ -302,6 +371,17 @@ export const styles = /* css */ `
         }
         pre {
             font-size: 10.5px;
+        }
+        .install-method {
+            font-size: 0.8rem;
+            padding: 10px 8px;
+        }
+        .install-output {
+            padding: 14px 76px 14px 14px;
+        }
+        .copy-btn {
+            top: 12px;
+            right: 12px;
         }
     }
 `;
