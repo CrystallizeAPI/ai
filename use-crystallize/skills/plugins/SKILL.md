@@ -9,8 +9,8 @@ description: >
     payload and Backend Token, encrypting installation secrets, talking to the App from the iframe with
     `@crystallize/plugin-signal`, or testing a plugin locally with `issuePluginPayload`.
     Also use when the user mentions Crystallize plugins, plugin revisions, plugin store, marketplace, plugin
-    installations, plugin payload, or plugin permissions, or a legacy Crystallize App (PIM `app.create`,
-    `crystallizeSignature`, an iframe view in the App).
+    installations, plugin payload, or plugin permissions, or a Crystallize App (Core `createApp`, app entry
+    points, `issueAppSessionUrl`, `crystallizeSignature`, an iframe view in the App).
 metadata:
     author: Crystallize
     version: "1.1"
@@ -22,7 +22,7 @@ A Crystallize Plugin is a **vendor-hosted application** that extends the Crystal
 
 The full normative contract — entities, fields, JWE/JWT specs, request shapes, sequence diagrams — lives in [references/plugin-contract.md](references/plugin-contract.md). This SKILL.md is the **builder's guide**: how to ship a plugin end-to-end. Read the contract when a field, security guarantee, or wire format is in question.
 
-**Legacy Apps are not plugins.** A tenant can also frame a page as an App, registered with PIM `app.create`. An App gets only `?crystallizeSignature=<JWT>` (tenant and user, no item id or language), so **use a plugin when the view needs the item**. Apps, their signature, `frame-ancestors` and custom views (`tenant.setPreferences(frontends)`) are in [references/legacy-apps.md](references/legacy-apps.md).
+**Apps are the lighter option.** A tenant can also frame its own page as an App: a name, an https `baseUrl` and entry points on the same placements, registered per tenant with Core `createApp`. An App gets the entity context over `plugin-signal` like a plugin, but no Backend Token, scopes or secrets, so **use a plugin when the view must call Crystallize as the user or be installed on several tenants**. Apps, their signed URL, `frame-ancestors` and custom views (`tenant.setPreferences(frontends)`) are in [references/apps.md](references/apps.md).
 
 ## Consultation Approach
 
@@ -198,7 +198,7 @@ The API accepts any `placement` string, but the App only renders these. Anything
 
 The App renders only the first entry point of a revision for a given placement, so declare each placement once. Users whose role lacks read access to `pluginInstallations` see no plugin UI.
 
-`orders/full`, `flows/full`, `catalogue/home/content` and `shapes/home/content` show one frame in place of the App's own view. An app with that placement goes before any plugin. If that frame fails to load, the App tries the next one, and shows its own view when none is left.
+`orders/full`, `flows/full`, `catalogue/home/content` and `shapes/home/content` show one frame in place of the App's own view. An [App](references/apps.md) with that placement goes before any plugin. If that frame fails to load, the App tries the next one, and shows its own view when none is left.
 
 To set where an entry point's iframe starts, add `x-entryPoints` to the `configurationSchema`, keyed by placement: `{ "layout/bottom-right/inline": { "initialWidth": 0, "initialHeight": 0, "showLoader": false } }`. The initial size stays within the placement's range, the plugin can still resize it, and a size it reported earlier wins. `showLoader: false` hides the App's spinner. Details in [Entrypoint Settings](references/plugin-contract.md#entrypoint-settings).
 
@@ -490,7 +490,7 @@ The [Crystallize plugins monorepo](https://github.com/CrystallizeAPI/plugins) sh
 ## References
 
 - [Plugin Contract](references/plugin-contract.md) — normative spec: entities, fields, JWE/JWT formats, sequence diagrams, entity context, App channel, security model, V1 vs V2 behavior.
-- [Legacy Apps](references/legacy-apps.md) — PIM API iframe views: `app.create`, https `baseUrl`, `crystallizeSignature` and `signatureSecret`, `frame-ancestors`, custom views, and when to pick a plugin instead.
+- [Apps](references/apps.md) — a tenant's own framed pages: Core `createApp` with entry points, the placements Apps can use, `issueAppSessionUrl` and `crystallizeSignature`, `frame-ancestors`, custom views, and when to pick a plugin instead.
 - [Official documentation](https://crystallize.com/docs/developer/plugins)
 - Companion skill: [js-api-client](../js-api-client/SKILL.md) — `createClient`, `createPluginPayloadDecrypter`, all API callers.
 - CLI helpers: `crystallize plugin create`, `crystallize plugin keygen`, `crystallize plugin encrypt-secret --public-key <path>`, `crystallize plugin decrypt-payload --private-key <path>`.

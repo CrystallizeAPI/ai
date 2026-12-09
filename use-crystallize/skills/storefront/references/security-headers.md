@@ -77,7 +77,7 @@ async headers() {
 The preview cookie is set and read inside a third-party iframe, so it must be `SameSite=None; Secure` (and
 `Partitioned`); a `Lax` cookie is never sent in the frame. Full setup: [preview.md](preview.md).
 
-**A custom view or a legacy App** with its own routes (from two builds with embedded views) gets the same
+**A custom view or an App** with its own routes (from two builds with embedded views) gets the same
 `frame-ancestors`, on those routes only:
 
 ```ts
