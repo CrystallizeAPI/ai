@@ -709,6 +709,36 @@ const result = await channel.call("updateItemComponent", params); // rejects wit
 
 To change data for good, call the API from your upstream with the Backend Token, then send a `refetch*` signal so the open editor catches up.
 
+### Bulk actions: the data grid
+
+A bulk action (`catalogue/folder-nerdy/nerdy-action/*`) gets the selected rows with `setDataGrid` after `ready`, and sends edited rows back with `updateDataGrid`. The App applies the changed cells to the grid as unsaved changes; the user still saves.
+
+```ts
+type DataGridPayload = {
+    columns: { id: string; title: string; writable: boolean; baseId?: string; language?: string }[];
+    rows: { rowId: string; cells: Record<string, DataGridCellValue> }[]; // rowId: item id, or SKU on the variants tab
+};
+```
+
+Each cell is a `DataGridCellValue`, discriminated on `kind`. Write back the same `kind` with its own fields: a name is `{ kind: "image-text", text }`, not `value`, and a field the schema doesn't know is stripped without an error. `writable` is `false` when the user cannot edit that column in the first selected row.
+
+**Languages.** The catalogue grid can show several languages side by side, and the payload holds every one shown:
+
+- A column with one language of a per-language field (item and variant names, translatable components) has `baseId`, the field, and `language`. Both are set together, even when no extra language is shown.
+- The main-language column keeps its plain id (`itemName`, `component-description`). Each extra language adds a copy with the language after `@` (`itemName@nb`) and the same `baseId`.
+- A column that is the same in every language (non-translatable component, SKU, price) has no `baseId` and appears once.
+
+Find a field's languages by `baseId` and `language`, never by parsing ids. A translation action reads the source language's cell and writes the target language's copy:
+
+```ts
+const source = columns.find((column) => column.baseId === "itemName" && column.language === "en");
+const target = columns.find((column) => column.baseId === "itemName" && column.language === "nb");
+```
+
+`baseId` and `language` need `@crystallize/plugin-signal` 0.19.0 or later: older versions strip them on receive.
+
+**Dropped edits.** The App applies only cells that changed, in rows and columns it sent; a cell left out stays as it is. It drops a cell the user could not edit by hand: a field the shape locks, a copy whose language has not loaded, a shared part of a paragraph collection, a locked part of a choice or repeatable chunk. Editability is taken when the plugin opens, so in one `updateDataGrid` an edit that depends on another (switch a choice and fill the new option's field, add a chunk instance and fill it) loses the dependent part.
+
 ---
 
 ## Backend Token
